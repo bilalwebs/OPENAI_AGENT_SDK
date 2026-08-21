@@ -1,0 +1,15 @@
+
+# gemini_config.py
+from decouple import config
+from agents import AsyncOpenAI, OpenAIChatCompletionsModel
+
+key = config('GEMINI_API_KEY')
+base_url = config('BASE_URL_GEMINI')
+
+gemini_client = AsyncOpenAI(api_key=key, base_url=base_url)
+
+
+GEMINI_MODEL = OpenAIChatCompletionsModel(
+    model="gemini-3.5-flash-lite",
+    openai_client=gemini_client
+)

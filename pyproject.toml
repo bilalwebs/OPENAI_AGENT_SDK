@@ -1,0 +1,12 @@
+[project]
+name = "openai-agent-sdk"
+version = "0.1.0"
+description = "OpenAI Agents SDK experiments - Hotel Customer Care Assistant with guardrails, tools, and multi-model support"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "openai-agents",
+    "openai",
+    "pydantic",
+    "python-decouple",
+]
