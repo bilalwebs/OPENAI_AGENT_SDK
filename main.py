@@ -171,49 +171,113 @@
 #     print(e)
 
 
+# from agents import (
+#     InputGuardrailTripwireTriggered,
+#     OutputGuardrailTripwireTriggered,
+#     Runner,
+#     set_tracing_disabled,
+# )
+
+# from my_agent.my_agents import hotel_assistant
+
+
+# set_tracing_disabled(True)
+
+
+# while True:
+
+#     input_text = input("\nWrite prompt here: ")
+
+#     if input_text.lower() == "exit":
+#         break
+
+#     try:
+
+#         result = Runner.run_sync(
+#             starting_agent=hotel_assistant,
+#             input=input_text,
+#         )
+
+#         print("\nFINAL ANSWER:")
+#         print(result.final_output)
+
+#     except InputGuardrailTripwireTriggered as e:
+
+#         print("\nINPUT GUARDRAIL TRIGGERED!")
+#         print("This question is not related to Hotel Sannata.")
+#         print(e)
+
+#     except OutputGuardrailTripwireTriggered as e:
+
+#         print("\nOUTPUT GUARDRAIL TRIGGERED!")
+#         print("The generated answer contains restricted account/tax information.")
+#         print(e)
+
+#     except Exception as e:
+
+#         print("\nERROR:")
+#         print(e)
+
+
+# runner
+
+
 from agents import (
-    InputGuardrailTripwireTriggered,
-    OutputGuardrailTripwireTriggered,
     Runner,
     set_tracing_disabled,
+    ItemHelpers
 )
-
-from my_agent.my_agents import hotel_assistant
-
+from my_agent.teacher_agent import assistant
+import asyncio
+from openai.types.responses import ResponseTextDeltaEvent
 
 set_tracing_disabled(True)
 
+# run
+# async def main():
+#     res = await Runner.run(
+#         starting_agent=assistant,
+#         input="hello"
+#     )
+#     print("==== Final Output =====")
+#     print(res.final_output)
 
-while True:
+# asyncio.run(main())
 
-    input_text = input("\nWrite prompt here: ")
 
-    if input_text.lower() == "exit":
-        break
+# run_stream
+async def main():
 
-    try:
+    result = Runner.run_streamed(
+        starting_agent=assistant,
+        input="2 + 2 = ?"
+    )
 
-        result = Runner.run_sync(
-            starting_agent=hotel_assistant,
-            input=input_text,
-        )
+    async for event in result.stream_events():
 
-        print("\nFINAL ANSWER:")
-        print(result.final_output)
+        # if event.type == "raw_response_event" and isinstance(event.data, ResponseTextDeltaEvent):
+        # print("Current Agent:", event.new_agent.name)
+        # print("Type:", event)
+        # print(event.data.delta)
+        # print(event.data)
+        # print(event.data.delta,end="",flush=True)
 
-    except InputGuardrailTripwireTriggered as e:
+        if event.type == "run_item_stream_event":
+            # print(event)
+            # if event.item.type == "handoff_output_item":
+            #        print(event.item.source_agent)
+            # if event.item.type == "handoff_call_item":
+            #        print(event.item.agent)
+            # if event.item.type == "tool_call_item":
+            #        print(event.item)
+            # if event.item.type == "tool_call_output_item":
+            #        print(event.item.output)
+            if event.item.type == "message_output_item":
+                print(
+                    f"-- Message output:\n {ItemHelpers.text_message_output(event.item)}")
 
-        print("\nINPUT GUARDRAIL TRIGGERED!")
-        print("This question is not related to Hotel Sannata.")
-        print(e)
+    # print("\n========== FINAL ANSWER ==========")
+    # print(result.final_output)
 
-    except OutputGuardrailTripwireTriggered as e:
 
-        print("\nOUTPUT GUARDRAIL TRIGGERED!")
-        print("The generated answer contains restricted account/tax information.")
-        print(e)
-
-    except Exception as e:
-
-        print("\nERROR:")
-        print(e)
+asyncio.run(main())

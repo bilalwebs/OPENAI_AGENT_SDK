@@ -4,7 +4,7 @@ from agents import Agent, ModelSettings
 
 # from my_config.groq_config import GROQ_MODEL
 from my_config.gemini_config import GEMINI_MODEL
-
+from tools.math_tool import plus
 # from tools.math_tool import plus, subtract, multiply
 
 # from agents.extensions.handoff_prompt import RECOMMENDED_PROMPT_PREFIX
@@ -100,8 +100,24 @@ from my_config.gemini_config import GEMINI_MODEL
 
 
 # ! session
-assistant = Agent(
-    name="Assistant",
-    instructions="you are helpfull assistant.",
+# assistant = Agent(
+#     name="Assistant",
+#     instructions="you are helpfull assistant.",
+#     model=GEMINI_MODEL,
+# )
+
+# runner
+math_assistant = Agent(
+    name="Math Assistant",
+    instructions="You are a helpful math assistant.",
     model=GEMINI_MODEL,
+    handoff_description="This is the math teacher.",
+    tools=[plus]
+)
+
+assistant = Agent(
+    name="Main Assistant",
+    instructions="You are a helpful general assistant.",
+    model=GEMINI_MODEL,
+    handoffs=[math_assistant]
 )
